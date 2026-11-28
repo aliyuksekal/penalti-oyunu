@@ -220,3 +220,25 @@ func banner_px() -> Vector2i:
 	if w > 0 and h > 0:
 		return Vector2i(w, h)
 	return Vector2i.ZERO
+
+
+## Uygulama kapanırken: AdMob onay (UMP) eklentisinin statik değişkenlerinde bekleyen geri
+## çağırmaları motor betik dilini kapatmadan ÖNCE temizle. Yoksa Godot kapanışta bu geri
+## çağırmaları silerken çökertiyordu (Play: libc++ recursive_mutex SIGABRT).
+func _exit_tree() -> void:
+	_clear_ump_statics()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		_clear_ump_statics()
+
+
+func _clear_ump_statics() -> void:
+	if UserMessagingPlatform.consent_information != null:
+		UserMessagingPlatform.consent_information._on_consent_info_updated_success_callback = null
+		UserMessagingPlatform.consent_information._on_consent_info_updated_failure_callback = null
+	UserMessagingPlatform._on_consent_form_load_success_listener_callback = null
+	UserMessagingPlatform._on_consent_form_load_failure_listener_callback = null
+	UserMessagingPlatform._on_privacy_options_form_dismissed_callback = null
+	UserMessagingPlatform.active_consent_form = null

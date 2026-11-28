@@ -466,20 +466,27 @@ func _play_intro() -> void:
 	layer.add_child(roar)
 
 	var done := {"v": false}
+	# animasyon katmana bağlı: katman silinince durur. Eskiden ekrana dokunup tanıtımı geçince
+	# katman (ve motor sesi) silinip bu animasyon sürüyordu; silinmiş sese play() çağrılınca oyun çöküyordu.
+	var tw := layer.create_tween()
 	var finish := func() -> void:
 		if done["v"]:
 			return
 		done["v"] = true
-		var tf := create_tween()
+		if tw.is_valid():
+			tw.kill()
+		if not is_instance_valid(layer):
+			return
+		var tf := layer.create_tween()
 		tf.tween_property(bg, "modulate:a", 0.0, 0.35)
-		tf.parallel().tween_property(roar, "volume_db", -60.0, 0.35)
+		if is_instance_valid(roar):
+			tf.parallel().tween_property(roar, "volume_db", -60.0, 0.35)
 		tf.tween_callback(layer.queue_free)
 	var on_tap := func(e: InputEvent) -> void:
 		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.is_pressed():
 			finish.call()
 	bg.gui_input.connect(on_tap)
 
-	var tw := create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(icon, "modulate:a", 1.0, 0.3)
 	tw.tween_property(icon, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -488,6 +495,8 @@ func _play_intro() -> void:
 	tw.set_parallel(false)
 	# patinaj: tekerler boşta döner, toz kalkar, motor kükrer
 	var spin := func() -> void:
+		if done["v"] or not is_instance_valid(roar) or not roar.is_inside_tree():
+			return
 		dust.emitting = true
 		roar.play()
 		var ag := AudioStreamPlayer.new()
@@ -516,7 +525,8 @@ func _play_intro() -> void:
 	tw.tween_property(roar, "pitch_scale", 1.4, 0.85)
 	tw.set_parallel(false)
 	var stop_dust := func() -> void:
-		dust.emitting = false
+		if is_instance_valid(dust):
+			dust.emitting = false
 	tw.tween_callback(stop_dust)
 	tw.tween_property(roar, "volume_db", -30.0, 0.5)
 	tw.tween_callback(finish)
