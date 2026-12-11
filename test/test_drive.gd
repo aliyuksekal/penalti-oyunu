@@ -35,6 +35,9 @@ func _ready() -> void:
 	elif cs == "maps":
 		await _maps()
 		get_tree().quit()
+	elif cs == "promo":
+		await _promo()
+		get_tree().quit()
 	elif cs == "timing":
 		await _timing()
 		get_tree().quit()
@@ -840,7 +843,7 @@ func _shots() -> void:
 	await _wait(0.4)
 
 func _physics_process(delta: float) -> void:
-	if _done or not _driving or _case() in ["economy", "alltrucks", "shots", "touch", "systems", "controls", "maps", "bus", "store", "timing"]:
+	if _done or not _driving or _case() in ["economy", "alltrucks", "shots", "touch", "systems", "controls", "maps", "bus", "store", "timing", "promo"]:
 		return
 	t += delta
 	var tr = main.truck
@@ -951,3 +954,78 @@ func _timing() -> void:
 			if main.game_over:
 				get_tree().paused = false
 				main.game_over = false
+
+
+## Tanıtım videosu için sahneler (--write-movie ile kaydedilir). Her sahnenin başlangıç karesini yazar.
+func _mark(name: String) -> void:
+	print("SAHNE %s %d" % [name, Engine.get_process_frames()])
+
+
+func _promo_drive(map_id: String, truck_id: String, day: float, secs: float, name: String) -> void:
+	main.open_menu()
+	main.selected = truck_id
+	main.select_map(map_id)
+	await _wait(0.3)
+	main.day_t = day
+	main.start_game()
+	main.ads.set_banner(false)
+	await _wait(0.4)
+	_mark(name)
+	var tt := 0.0
+	while tt < secs and not main.game_over:
+		await get_tree().physics_frame
+		tt += 1.0 / 60.0
+		main.time_left = maxf(main.time_left, 30.0)
+		if main.at_station:
+			main.station_autoload()
+		_key(main.truck.body.global_rotation > -0.45)
+	_key(false)
+	_mark(name + "_son")
+
+
+func _promo() -> void:
+	main.ads.set_banner(false)
+	main.owned = []
+	for d in main.TruckCatalog.all():
+		main.owned.append(d["id"])
+	main.maps_owned = []
+	for m in main.TerrainGen.MAPS:
+		main.maps_owned.append(m)
+	main.tokens = 2500
+	main.total_gold = 8400
+	main.best_m = 4120.0
+	main._saved_run = {}
+	main.day_t = 0.22
+	main.selected = "bozkurt"
+	main.select_map("koy")
+	main.menu.refresh()
+	await _wait(1.5)
+	main.ads.set_banner(false)
+	_mark("menu")
+	await _wait(3.0)
+	_mark("menu_son")
+	await _promo_drive("koy", "bozkurt", 0.24, 11.0, "koy")
+	# istasyonda yük seçimi
+	_key(false)
+	main._enter_station()
+	await _wait(1.8)
+	main.open_station()
+	await _wait(0.3)
+	_mark("istasyon")
+	for k in main._station_offer.slice(0, 3):
+		main.station_add(String(k))
+		await _wait(0.35)
+		main.station_add(String(k))
+		await _wait(0.35)
+	await _wait(0.8)
+	main.station_autoload()
+	_mark("istasyon_son")
+	await _promo_drive("sehir", "tir", 0.68, 11.0, "tir")
+	await _promo_drive("otobus", "uzunyol", 0.3, 11.0, "otobus")
+	await _promo_drive("ay", "mamut", 0.3, 11.0, "ay")
+	await _promo_drive("volkan", "dagkecisi", 0.82, 11.0, "volkan")
+	await _promo_drive("buzul", "kartal", 0.3, 11.0, "buzul")
+	await _promo_drive("col", "yildirim", 0.3, 11.0, "col")
+	await _promo_drive("uzay", "titan", 0.3, 11.0, "uzay")
+	await _promo_drive("maden", "kirkayak", 0.3, 11.0, "maden")
+	print("SONUÇ: tanıtım bitti")
