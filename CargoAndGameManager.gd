@@ -38,8 +38,13 @@ static var restarts: int = 0
 @export var station_bonus: int = 15
 @export var perfect_bonus: int = 25
 @export var flip_time_limit: float = 3.0
-@export var leg_time: float = 105.0          # bir teslimat için süre (sn)
-@export var leg_time_bonus: float = 8.0      # her yeni bölgede eklenen süre (zor yollar)
+@export var leg_time: float = 48.0           # ilk 500 m'lik teslimat için süre (sn, köy yolu, güçlü araç)
+@export var leg_time_bonus: float = 13.0     # her yeni bölgede eklenen süre (yollar zorlaşır)
+## Haritaya göre süre çarpanı: yolu zor/yavaş olan haritada daha çok süre.
+## Değerler, botun tam gazla her haritadaki ayak sürelerinin ölçümünden geliyor:
+## dikkatli ve iyi bir sürüş ucu ucuna yetişsin diye ayarlandı.
+const MAP_TIME_K := {"sehir": 0.68, "otobus": 0.9, "koy": 1.0, "maden": 1.0, "col": 1.05,
+	"buzul": 1.05, "uzay": 1.1, "ay": 1.15, "volkan": 1.15}
 
 const ZONES: Array = ["Çayır Yolu", "Tepeler", "Orman Yolu", "Dağ Geçidi", "Kayalık Vadi", "Zirve Yolu", "Kartal Yuvası", "Bulutların Üstü"]
 const MAP_ZONE_NAMES := {
@@ -1159,7 +1164,14 @@ func _check_cargo(delta: float) -> void:
 
 # ======================= TESLİMAT =======================
 func _leg_time(k: int) -> float:
-	return leg_time + leg_time_bonus * float(mini(k - 1, 5))
+	var base: float = leg_time + leg_time_bonus * float(clampi(k - 1, 0, 5))
+	# zayıf motorlu araca biraz daha süre (Tosun 1.2x, Mamut/TIR ~1.0x); yükseltmeler avantaj sağlar
+	var def: Dictionary = TruckCatalog.by_id(active_vehicle())
+	var power: float = float(def.get("power", 1.0))
+	var truck_k: float = clampf(1.2 - 0.08 * (power - 1.0), 1.0, 1.2)
+	if str(def.get("kind", "")) == "tir" and not map_id in ["sehir", "otobus", "koy"]:
+		truck_k *= 1.15   # uzun TIR bozuk/arazi yollarında yavaş ilerler
+	return ceilf(base * float(MAP_TIME_K.get(map_id, 1.0)) * truck_k)
 
 
 func zone_name(k: int) -> String:

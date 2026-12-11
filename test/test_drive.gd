@@ -35,6 +35,9 @@ func _ready() -> void:
 	elif cs == "maps":
 		await _maps()
 		get_tree().quit()
+	elif cs == "timing":
+		await _timing()
+		get_tree().quit()
 	elif cs == "store":
 		await _store_shots()
 		get_tree().quit()
@@ -177,7 +180,7 @@ func _press(key: int, down: bool) -> void:
 
 func _controls() -> void:
 	main.start_game()
-	_check(main.time_left > 100.0, "teslimat süresi başladı: %.0f sn" % main.time_left)
+	_check(main.time_left > 40.0, "teslimat süresi başladı: %.0f sn" % main.time_left)
 	_check(main.truck._drive_share(0) == 1.0 and main.truck._drive_share(1) == 0.0, "Tosun arkadan itişli")
 	_check(main.TruckCatalog.by_id("titan").get("drive", "rwd") == "awd", "Titan 4x4")
 	# gaz -> hızlan
@@ -837,7 +840,7 @@ func _shots() -> void:
 	await _wait(0.4)
 
 func _physics_process(delta: float) -> void:
-	if _done or not _driving or _case() in ["economy", "alltrucks", "shots", "touch", "systems", "controls", "maps", "bus", "store"]:
+	if _done or not _driving or _case() in ["economy", "alltrucks", "shots", "touch", "systems", "controls", "maps", "bus", "store", "timing"]:
 		return
 	t += delta
 	var tr = main.truck
@@ -900,3 +903,51 @@ func _physics_process(delta: float) -> void:
 	if main.game_over or t > 70.0:
 		print("SONUÇ: mesafe=%d m  yük=%d  teslimat=%d  bitti=%s %s" % [int(main._distance_m()), main.cargo.size(), main.next_cp - 1, str(main.game_over), main.end_reason])
 		get_tree().quit()
+
+
+## Her harita + araç için 500 m'lik ayakları kaç saniyede bitirdiğini ölçer (süre sınırı kapalı).
+func _timing() -> void:
+	main.dev_mode = true
+	var only_map := ""
+	var only_truck := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--map="):
+			only_map = a.substr(6)
+		if a.begins_with("--truck="):
+			only_truck = a.substr(8)
+	var trucks: Array = ["tosun", "yildirim", "mamut", "tir"]
+	for id in main.TerrainGen.MAPS:
+		if only_map != "" and id != only_map:
+			continue
+		var tl: Array = ["minibus", "luks"] if id == "otobus" else trucks
+		if only_truck != "":
+			tl = [only_truck]
+		for tid in tl:
+			main.open_menu()
+			main.select_map(id)
+			main.select_truck(tid)
+			await _wait(0.3)
+			main.start_game()
+			var legs: Array = []
+			var leg_t := 0.0
+			var tt := 0.0
+			var cp: int = main.next_cp
+			while tt < 400.0 and not main.game_over and legs.size() < 4:
+				await get_tree().physics_frame
+				var dt: float = 1.0 / 60.0
+				tt += dt
+				main.time_left = 9999.0
+				if main.next_cp != cp:
+					cp = main.next_cp
+					legs.append("%.0f" % leg_t)
+					leg_t = 0.0
+				if main.at_station:
+					main.station_autoload()
+					continue
+				leg_t += dt
+				_key(main.truck.body.global_rotation > -0.7)
+			_key(false)
+			print("ZAMAN %s %s t=%.0f x=%d ayaklar=%s yük=%d/%d bitti=%s %s" % [id, tid, tt, int(main._distance_m()), ",".join(legs), main.load_count(), main.cargo_total, str(main.game_over), main.end_reason])
+			if main.game_over:
+				get_tree().paused = false
+				main.game_over = false
