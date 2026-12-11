@@ -672,7 +672,7 @@ func _build_station(root: Node2D, k: int, cx: float) -> void:
 		wall.color = Color(0.82, 0.84, 0.88) if map_id == "ay" else Color(0.25, 0.2, 0.45)
 		roof.color = Color(0.55, 0.6, 0.7) if map_id == "ay" else Color(0.3, 0.9, 1.0)
 		flag.color = Color(0.2, 0.5, 1.0) if map_id == "ay" else Color(1.0, 0.4, 0.95)
-	_add_label(st, "%s\n%d m" % [String(map_def()["station"]), int(k * checkpoint_interval_m)], Vector2(-110, -380), 30)
+	_add_label(st, "%s\n%d m" % [tr(String(map_def()["station"])), int(k * checkpoint_interval_m)], Vector2(-110, -380), 30)
 
 
 ## Otogar: durak sundurması ve bekleyen yolcular

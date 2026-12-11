@@ -1396,7 +1396,7 @@ func open_station() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	panel.add_child(v)
-	var t := _label(v, "%s  •  %s" % ["YOLCU AL" if is_bus() else "YÜK SEÇ", zone_name(next_cp)], 28)
+	var t := _label(v, "%s  •  %s" % [tr("YOLCU AL" if is_bus() else "YÜK SEÇ"), zone_name(next_cp)], 28)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var grid := GridContainer.new()
 	grid.columns = 5
@@ -2183,7 +2183,7 @@ func _update_hud(delta: float) -> void:
 	dist_lbl.text = "%d m" % int(_distance_m())
 	gold_lbl.text = tr("ALTIN %d") % gold_run
 	var to_next: float = (terrain.checkpoint_x(next_cp) - truck.body.global_position.x) / PX_PER_M
-	next_lbl.text = "%s: %d m" % ["OTOGAR" if is_bus() else "TESLİMAT", maxi(int(to_next), 0)]
+	next_lbl.text = "%s: %d m" % [tr("OTOGAR" if is_bus() else "TESLİMAT"), maxi(int(to_next), 0)]
 	var tl: int = maxi(int(ceil(time_left)), 0)
 	timer_lbl.text = tr("SÜRE %d:%02d") % [tl / 60, tl % 60]
 	timer_lbl.add_theme_color_override("font_color", Color(1, 0.35, 0.3) if time_left < 15.0 else Color.WHITE)
