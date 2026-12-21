@@ -1,0 +1,11 @@
+total 727608
+drwxr-xr-x  4 runner runner      4096 Dec 21 23:16 .
+drwxr-xr-x 14 runner runner      4096 Dec 21 23:12 ..
+-rw-r--r--  1 runner runner         0 Dec 21 23:03 .gdignore
+-rw-r--r--  1 runner runner      2084 Dec 21 23:16 RELEASE_NOTES.md
+drwxr-xr-x  2 runner runner      4096 Dec 21 23:16 device
+-rw-r--r--  1 runner runner  84914213 Dec 21 23:07 drop-zero.aab
+-rw-r--r--  1 runner runner  56465336 Dec 21 23:08 drop-zero.apk
+-rw-r--r--  1 runner runner  30830188 Dec 21 23:07 mapping.txt
+-rw-r--r--  1 runner runner 572827534 Dec 21 23:12 native-debug-symbols.zip
+drwxr-xr-x  2 runner runner      4096 Dec 21 23:05 screenshots
