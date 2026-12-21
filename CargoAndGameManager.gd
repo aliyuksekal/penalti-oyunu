@@ -295,6 +295,11 @@ func _ready() -> void:
 	snd.sfx_on = sfx_on
 	snd.apply()
 	ads = AdService.new()
+	ads.tokens_purchased.connect(_grant_tokens)
+	ads.shop_changed.connect(func() -> void:
+		if menu:
+			menu.refresh())
+	ads.shop_notice.connect(func(text: String) -> void: _toast(tr(text), 3.0))
 	add_child(ads)
 	_build_background()
 	_build_ui()
@@ -2734,14 +2739,16 @@ func watch_ad_for_tokens() -> void:
 
 
 func buy_pack(pack: Dictionary) -> void:
-	var ok := func() -> void:
-		tokens += int(pack["tokens"])
-		_save()
-		if menu:
-			menu.refresh()
-		_toast(tr("+%d jeton eklendi") % int(pack["tokens"]), 2.0)
-		snd.sfx("satin_al")
-	ads.buy_pack(pack, ok)
+	ads.buy_pack(pack)
+
+
+func _grant_tokens(amount: int) -> void:
+	tokens += amount
+	_save()
+	if menu:
+		menu.refresh()
+	_toast(tr("+%d jeton eklendi") % amount, 2.0)
+	snd.sfx("satin_al")
 
 
 # ======================= GÖKYÜZÜ / GECE MODU =======================

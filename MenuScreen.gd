@@ -528,7 +528,7 @@ func _build_upgrades() -> void:
 
 # ---------------- MAĞAZA ----------------
 func _build_shop() -> void:
-	if manager.ads.test_mode:
+	if manager.ads.is_test_shop():
 		_note("TEST MODU: reklamlar ve ödemeler deneme amaçlıdır, gerçek ödeme alınmaz.")
 	_lbl(_content, "Altını jetona çevir  (100 altın = 10 jeton)", 22, C_GOLD)
 	var row := HBoxContainer.new()
@@ -555,8 +555,10 @@ func _build_shop() -> void:
 	ad.pressed.connect(func() -> void: manager.watch_ad_for_tokens())
 	_content.add_child(ad)
 
-	_lbl(_content, "Jeton paketleri", 22, C_TOKEN)
-	for p in manager.ads.PACKS:
+	var packs: Array = manager.ads.shop_packs()
+	if not packs.is_empty():
+		_lbl(_content, "Jeton paketleri", 22, C_TOKEN)
+	for p in packs:
 		var pack: Dictionary = p
 		var card := _card(Color(0, 0, 0, 0))
 		var h := HBoxContainer.new()
@@ -564,7 +566,7 @@ func _build_shop() -> void:
 		var l := _lbl(h, tr("%s\n%d jeton") % [tr(pack["name"]), int(pack["tokens"])], 22, Color.WHITE)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var b := Button.new()
-		b.text = "TEST AL" if manager.ads.test_mode else String(pack["price"])
+		b.text = "TEST AL" if manager.ads.is_test_shop() else String(pack["price"])
 		b.custom_minimum_size = Vector2(170, 58)
 		b.add_theme_font_size_override("font_size", 22)
 		manager._style_btn(b, Color(0.15, 0.6, 0.3))

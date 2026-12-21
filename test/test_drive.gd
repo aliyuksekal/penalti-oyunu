@@ -20,7 +20,10 @@ func _ready() -> void:
 	main.ads.test_interstitial_seconds = 0.3
 	main.ads.test_rewarded_seconds = 0.3
 	var cs := _case()
-	if cs == "economy":
+	if cs == "billing":
+		await _billing()
+		get_tree().quit()
+	elif cs == "economy":
 		await _economy()
 		get_tree().quit()
 	elif cs == "alltrucks":
@@ -456,6 +459,27 @@ func _systems() -> void:
 	print("SONUÇ: sistemler bitti")
 
 
+func _billing() -> void:
+	var fake = load("res://test/fake_billing.gd").new()
+	fake.open_purchases = [{"purchase_state": 1, "purchase_token": "yarim", "product_ids": ["jeton_300"]}]
+	main.tokens = 0
+	main.ads._start_billing(fake)
+	await _wait(0.2)
+	_check(main.ads._billing.prices.get("jeton_300", "") == "₺29,99", "fiyat Play'den geldi")
+	_check(fake.consumed == ["yarim"] and main.tokens == 0, "onaydan önce jeton verilmez")
+	fake.finish("yarim", 6)
+	_check(main.tokens == 0, "onay başarısızsa jeton yok")
+	fake.queryPurchases("inapp", false)
+	fake.finish("yarim", 0)
+	fake.finish("yarim", 0)
+	_check(main.tokens == 300, "yarım kalan satın alma bir kez verildi (%d)" % main.tokens)
+	fake.on_purchase_updated.emit({"response_code": 0, "purchases": [{"purchase_state": 2, "purchase_token": "bekleyen", "product_ids": ["jeton_300"]}]})
+	_check(not fake.consumed.has("bekleyen"), "bekleyen ödeme tüketilmez")
+	fake.on_purchase_updated.emit({"response_code": 1})
+	_check(main.tokens == 300, "vazgeçince jeton yok")
+	print("SONUÇ: ödeme bitti")
+
+
 func _economy() -> void:
 	main.total_gold = 2000
 	main.tokens = 0
@@ -843,7 +867,7 @@ func _shots() -> void:
 	await _wait(0.4)
 
 func _physics_process(delta: float) -> void:
-	if _done or not _driving or _case() in ["economy", "alltrucks", "shots", "touch", "systems", "controls", "maps", "bus", "store", "timing", "promo"]:
+	if _done or not _driving or _case() in ["billing", "economy", "alltrucks", "shots", "touch", "systems", "controls", "maps", "bus", "store", "timing", "promo"]:
 		return
 	t += delta
 	var tr = main.truck

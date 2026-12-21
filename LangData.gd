@@ -6,6 +6,8 @@ const NAMES := {"en": "English", "tr": "Türkçe", "ru": "Русский", "uz":
 
 const DATA := {
 	"en": {
+		"Satın alma tamamlanamadı.": "The purchase could not be completed.",
+		"Ödeme onay bekliyor. Onaylanınca jetonlar eklenecek.": "Payment is pending. Tokens will be added once it is approved.",
 		"Küçük Kasa": "Small Crate",
 		"Orta Kasa (+%15)": "Medium Crate (+15%)",
 		"Büyük Kasa (+%30)": "Large Crate (+30%)",
@@ -370,6 +372,8 @@ const DATA := {
 		"faq_a6": "Yes. Gold, tokens, trucks and upgrades are saved on your phone automatically, and you can continue an unfinished run from the main menu.",
 	},
 	"ru": {
+		"Satın alma tamamlanamadı.": "Не удалось завершить покупку.",
+		"Ödeme onay bekliyor. Onaylanınca jetonlar eklenecek.": "Платёж ожидает подтверждения. Жетоны будут добавлены после одобрения.",
 		"Küçük Kasa": "Малый ящик",
 		"Orta Kasa (+%15)": "Средний ящик (+15%)",
 		"Büyük Kasa (+%30)": "Большой ящик (+30%)",
@@ -734,6 +738,8 @@ const DATA := {
 		"faq_a6": "Да. Золото, жетоны, грузовики и улучшения сохраняются на телефоне автоматически, а незаконченный заезд можно продолжить из главного меню.",
 	},
 	"uz": {
+		"Satın alma tamamlanamadı.": "Xaridni yakunlab bo‘lmadi.",
+		"Ödeme onay bekliyor. Onaylanınca jetonlar eklenecek.": "To‘lov tasdiqlanishi kutilmoqda. Tasdiqlangach jetonlar qo‘shiladi.",
 		"Küçük Kasa": "Kichik quti",
 		"Orta Kasa (+%15)": "O‘rta quti (+15%)",
 		"Büyük Kasa (+%30)": "Katta quti (+30%)",
@@ -1098,6 +1104,8 @@ const DATA := {
 		"faq_a6": "Ha. Oltin, jeton, mashinalar va yaxshilashlar telefoningda avtomatik saqlanadi, tugallanmagan o‘yinni asosiy menyudan davom ettirish mumkin.",
 	},
 	"zh": {
+		"Satın alma tamamlanamadı.": "购买未能完成。",
+		"Ödeme onay bekliyor. Onaylanınca jetonlar eklenecek.": "付款待确认，确认后代币会到账。",
 		"Küçük Kasa": "小箱",
 		"Orta Kasa (+%15)": "中箱（+15%）",
 		"Büyük Kasa (+%30)": "大箱（+30%）",
@@ -1462,6 +1470,8 @@ const DATA := {
 		"faq_a6": "会。金币、代币、卡车和升级会自动保存在手机上，未完成的一局可在主菜单继续。",
 	},
 	"ko": {
+		"Satın alma tamamlanamadı.": "구매를 완료하지 못했어요.",
+		"Ödeme onay bekliyor. Onaylanınca jetonlar eklenecek.": "결제 승인 대기 중이에요. 승인되면 토큰이 추가돼요.",
 		"Küçük Kasa": "작은 상자",
 		"Orta Kasa (+%15)": "중간 상자 (+15%)",
 		"Büyük Kasa (+%30)": "큰 상자 (+30%)",
@@ -1826,6 +1836,8 @@ const DATA := {
 		"faq_a6": "네. 골드, 토큰, 트럭, 업그레이드는 휴대폰에 자동 저장되고, 끝내지 못한 판은 메인 메뉴에서 이어서 할 수 있어요.",
 	},
 	"tr": {
+		"Satın alma tamamlanamadı.": "Satın alma tamamlanamadı.",
+		"Ödeme onay bekliyor. Onaylanınca jetonlar eklenecek.": "Ödeme onay bekliyor. Onaylanınca jetonlar eklenecek.",
 		"tip_station": "Yükleme istasyonundasın! Taşımak istediğin yüklere dokun, sonra YOLA ÇIK'a bas. Ne kadar çok yük, o kadar çok altın; ama her yük sağlam varmalı.",
 		"tip_pedals": "Sağda GAZ, solda FREN / GERİ pedalı var. Dokunup bırakma, basılı tut. Tümseklerde yavaş git ki yükler kasadan uçmasın.",
 		"tip_tilt": "Havadayken GAZ burnu kaldırır, FREN burnu indirir. Yükler sağlam kalsın diye bütün tekerlerin üstüne in.",

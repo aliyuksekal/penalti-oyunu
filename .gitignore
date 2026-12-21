@@ -14,3 +14,5 @@ export_credentials.cfg
 *.uid
 *.import
 addons/admob/downloads/
+# derlemede kaynaktan üretilir
+addons/GodotGooglePlayBilling/

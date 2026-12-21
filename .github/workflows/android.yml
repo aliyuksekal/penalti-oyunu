@@ -136,6 +136,17 @@ jobs:
           printf 'const VERSION := "%s"\n' "$ADMOB_VER" > addons/admob/ios/bin/package.gd
           find addons/admob/android/bin -maxdepth 3 | head -30
 
+      - name: Google Play ödeme eklentisi (resmi depodan, sabit sürüm)
+        run: |
+          set -e
+          git clone -q --depth 1 --branch 3.3.0 https://github.com/godot-sdk-integrations/godot-google-play-billing "$RUNNER_TEMP/billing"
+          test "$(git -C "$RUNNER_TEMP/billing" rev-parse HEAD)" = "e494f370ee591fa11823ad2749a070ed1149de99"
+          (cd "$RUNNER_TEMP/billing" && chmod +x gradlew && ./gradlew --no-daemon -q assemble || (sleep 30 && ./gradlew --no-daemon assemble))
+          rm -rf addons/GodotGooglePlayBilling
+          cp -r "$RUNNER_TEMP/billing/addons/GodotGooglePlayBilling" addons/
+          ls -R addons/GodotGooglePlayBilling
+          test -s addons/GodotGooglePlayBilling/bin/release/GodotGooglePlayBilling-release.aar
+
       - name: Sürüm numarası
         run: |
           VC=$(( GITHUB_RUN_NUMBER + 10 ))
@@ -154,7 +165,7 @@ jobs:
       - name: Otomatik testler (sürüş, oyun sonu, ekonomi, tüm kamyonlar)
         run: |
           fail=0
-          for c in controls systems economy alltrucks maps bus touch drive flip fuel cargo; do
+          for c in billing controls systems economy alltrucks maps bus touch drive flip fuel cargo; do
             echo "===== $c"
             timeout 240 godot --headless --path . res://test/test.tscn -- --case=$c > case_$c.log 2>&1 || true
             grep -E "ok  |HATA|SONUÇ|SCRIPT ERROR|ERROR|at: " case_$c.log | head -120

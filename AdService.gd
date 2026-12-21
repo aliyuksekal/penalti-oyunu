@@ -23,8 +23,12 @@ const TEST_UNITS := {
 }
 
 signal tokens_purchased(amount: int)
+signal shop_changed
+signal shop_notice(text: String)
 
-@export var test_mode: bool = true      # jeton satın alma (Billing gelene kadar)
+const Billing = preload("res://Billing.gd")
+var _billing: Node = null
+
 ## İki tam ekran reklam arasındaki en kısa süre (sn): reklamı abartmayalım
 @export var interstitial_min_gap: float = 180.0
 @export var test_interstitial_seconds: float = 3.0
@@ -50,6 +54,8 @@ func _ready() -> void:
 	add_child(_layer)
 	# oyunun ilk 3 dakikasında tam ekran reklam yok
 	_last_interstitial_ms = Time.get_ticks_msec()
+	if OS.get_name() == "Android":
+		_start_billing()
 	if OS.get_name() == "Android" and Engine.has_singleton("PoingGodotAdMob"):
 		_bridge = load("res://AdMobBridge.gd").new()
 		_bridge.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -165,16 +171,54 @@ func show_rewarded(on_reward: Callable, on_cancel: Callable = Callable()) -> voi
 	_overlay("ÖDÜLLÜ REKLAM", "Sonuna kadar izle, ödülünü al (TEST)", test_rewarded_seconds, "ÖDÜLÜ AL", finish, true)
 
 
-## Jeton paketi satın al
-func buy_pack(pack: Dictionary, on_success: Callable) -> void:
-	if not test_mode:
-		_real_purchase(pack, on_success)
+## Telefonda gerçek Google Play ödemesi; yalnız masaüstünde/testte deneme ekranı.
+func is_test_shop() -> bool:
+	return OS.get_name() != "Android"
+
+
+## Mağazada gösterilecek paketler: telefonda yalnız Play'den fiyatı gelenler.
+func shop_packs() -> Array:
+	if is_test_shop():
+		return PACKS
+	var out: Array = []
+	if _billing != null:
+		for p in PACKS:
+			if _billing.prices.has(p["id"]):
+				var q: Dictionary = p.duplicate()
+				q["price"] = _billing.prices[p["id"]]
+				out.append(q)
+	return out
+
+
+## Jeton paketi satın al; jetonlar tokens_purchased sinyaliyle verilir
+func buy_pack(pack: Dictionary) -> void:
+	if not is_test_shop():
+		if _billing != null:
+			_billing.buy(String(pack["id"]))
 		return
 	var finish := func(watched: bool) -> void:
 		if watched:
-			on_success.call()
 			tokens_purchased.emit(int(pack["tokens"]))
 	_overlay("SATIN ALMA (TEST)", tr("%s: %d jeton\nTest modunda gerçek ödeme alınmaz.") % [tr(pack["name"]), int(pack["tokens"])], 1.0, "ONAYLA", finish, true)
+
+
+func _start_billing(api: Object = null) -> void:
+	_billing = Billing.new()
+	_billing.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_billing)
+	_billing.products_changed.connect(func() -> void: shop_changed.emit())
+	_billing.notice.connect(func(text: String) -> void: shop_notice.emit(text))
+	_billing.granted.connect(_on_granted)
+	var ids: PackedStringArray = []
+	for p in PACKS:
+		ids.append(p["id"])
+	_billing.start(ids, api)
+
+
+func _on_granted(product_id: String) -> void:
+	for p in PACKS:
+		if p["id"] == product_id:
+			tokens_purchased.emit(int(p["tokens"]))
 
 
 # ---------------- gerçek SDK bağlantı noktaları ----------------
@@ -212,11 +256,6 @@ func _real_rewarded(on_reward: Callable, on_cancel: Callable) -> void:
 	root.queue_free()
 	if on_cancel.is_valid():
 		on_cancel.call()
-
-
-func _real_purchase(pack: Dictionary, on_success: Callable) -> void:
-	# Google Play Billing eklentisi eklenince: pack["id"] ürününü satın al, onaylanınca on_success.call()
-	pass
 
 
 # ---------------- TEST reklam ekranı ----------------
