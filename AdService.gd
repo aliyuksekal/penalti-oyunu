@@ -8,9 +8,15 @@ extends Node
 
 ## AdMob yayıncı: pub-9672960376821171
 ## Uygulama kimliği project.godot -> [admob] general/android/app_id içinde.
-## Gerçek reklam birimi kimlikleri gelince aşağıdakiler değiştirilecek
-## (şimdilik Google'ın resmi TEST birimleri: gerçek SDK, para kazandırmaz, hesabı riske atmaz).
+## AD_UNITS gerçek birimlerdir ve yalnız Play'e giden AAB'de kullanılır.
+## Telefona elden kurulan APK "reklam_test" özelliğiyle derlenir ve Google'ın TEST birimlerini
+## kullanır: kendi reklamına tıklayıp AdMob hesabını riske atma.
 const AD_UNITS := {
+	"interstitial": "ca-app-pub-9672960376821171/9906241069",
+	"rewarded": "ca-app-pub-9672960376821171/4653914386",
+	"banner": "ca-app-pub-9672960376821171/7363838204",
+}
+const TEST_UNITS := {
 	"interstitial": "ca-app-pub-3940256099942544/1033173712",
 	"rewarded": "ca-app-pub-3940256099942544/5224354917",
 	"banner": "ca-app-pub-3940256099942544/6300978111",
@@ -48,7 +54,8 @@ func _ready() -> void:
 		_bridge = load("res://AdMobBridge.gd").new()
 		_bridge.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(_bridge)
-		_bridge.start(String(AD_UNITS["interstitial"]), String(AD_UNITS["rewarded"]), String(AD_UNITS["banner"]))
+		var units: Dictionary = TEST_UNITS if OS.has_feature("reklam_test") or OS.is_debug_build() else AD_UNITS
+		_bridge.start(String(units["interstitial"]), String(units["rewarded"]), String(units["banner"]))
 
 
 func is_live() -> bool:
